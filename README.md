@@ -36,6 +36,19 @@ python run.py               # http://127.0.0.1:8000
 未配置 LLM Key 时自动使用规则引擎（mock），配置 `.env` 后启用大模型：
 `cp .env.example .env`，填入任意 OpenAI 兼容端点（DeepSeek / 硅基流动 / 通义 等）。
 
+## Docker 部署
+
+```bash
+docker compose up -d --build   # 打开 http://127.0.0.1:8000
+```
+
+国内网络无法直连 Docker Hub 时，先从镜像站拉取基础镜像并打 tag：
+
+```bash
+docker pull docker.m.daocloud.io/library/python:3.12-slim
+docker tag docker.m.daocloud.io/library/python:3.12-slim python:3.12-slim
+```
+
 ## 评测
 
 ```bash

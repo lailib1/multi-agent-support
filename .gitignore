@@ -7,4 +7,6 @@ data/*.db
 data/knowledge_base.json
 evals/eval.log
 evals/report.json
+evals/failed.json
 scripts/last_run.json
+docker-build.log
