@@ -6,7 +6,7 @@ prompts:
   - '{"title": "{{title}}", "description": "{{description}}"}'
 
 providers:
-  - id: exec:.venv/Scripts/python.exe evals/provider.py
+  - id: exec:python provider.py
     label: ticket-agent-api
 
 tests:

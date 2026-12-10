@@ -36,6 +36,16 @@ python run.py               # http://127.0.0.1:8000
 未配置 LLM Key 时自动使用规则引擎（mock），配置 `.env` 后启用大模型：
 `cp .env.example .env`，填入任意 OpenAI 兼容端点（DeepSeek / 硅基流动 / 通义 等）。
 
+## 评测
+
+```bash
+# 需先启动服务；provider 走本地 API
+PATH=".venv/Scripts:$PATH" PYTHONIOENCODING=utf-8 \
+  npx --yes promptfoo@0.126.0 eval -c evals/promptfooconfig.yaml -o evals/report.json
+```
+
+当前评测集 7 用例全部通过（100%）。
+
 ## MCP 工具
 
 ```bash

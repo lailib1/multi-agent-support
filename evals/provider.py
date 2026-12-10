@@ -5,7 +5,11 @@ import sys
 
 import httpx
 
-raw = sys.stdin.read()
+# 强制 UTF-8 输出，避免 Windows 控制台 GBK 编码导致评测解析失败
+sys.stdout.reconfigure(encoding="utf-8")
+
+# promptfoo 以参数传入渲染后的 prompt；兼容 stdin 调用方式
+raw = sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read()
 payload = json.loads(raw)
 
 try:
