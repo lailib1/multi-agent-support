@@ -57,4 +57,4 @@ Python · FastAPI · LangGraph · MCP(fastmcp) · SQLite · jieba/BM25 · SSE
 | GET | `/api/tickets/{id}` | 工单详情 |
 | GET | `/api/health` | 健康检查 |
 
-> 项目文档（项目简介 / 难点与解决 / 面试问答）见 `docs/`（建设中）。
+> 项目文档（项目简介 / 难点与解决 / 面试问答）见 [`docs/项目文档.md`](docs/项目文档.md)。
