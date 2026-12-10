@@ -3,6 +3,8 @@
 基于 **LangGraph** 的客服工单多智能体系统：Supervisor 路由 + 分诊 / 知识库 / 答复 Worker，
 业务工具同时以 **MCP Server** 形式对外提供，FastAPI 以 **SSE** 流式推送处理过程，结论写回 SQLite 工单库。
 
+![页面截图](docs/screenshot.png)
+
 ## 架构
 
 ```mermaid
