@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多智能体客服平台</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 22px; }
+  .form input, .form textarea { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  .form textarea { height: 80px; resize: vertical; }
+  button { padding: 10px 20px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font-size: 14px; cursor: pointer; }
+  button:disabled { background: #93a3c4; }
+  .log { margin-top: 16px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; min-height: 60px; background: #fafafa; white-space: pre-wrap; font-size: 13px; }
+  .step { color: #6b7280; }
+  .answer { color: #111; font-weight: 600; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #eef2ff; color: #3730a3; font-size: 12px; }
+  .tag.warn { background: #fef3c7; color: #92400e; }
+</style>
+</head>
+<body>
+<h1>🎫 多智能体客服平台</h1>
+<div class="form">
+  <input id="title" placeholder="工单标题，例如：付款成功但订单显示未支付">
+  <textarea id="desc" placeholder="问题描述，例如：银行卡已扣款，订单页面一直显示待支付……"></textarea>
+  <button id="btn" onclick="submitTicket()">提交并处理</button>
+</div>
+<div id="log" class="log">提交工单后，这里会显示 Agent 的处理轨迹和答复。</div>
+
+<h2 style="font-size:17px;margin-top:28px;">最近工单</h2>
+<table>
+  <thead><tr><th>ID</th><th>标题</th><th>分类</th><th>优先级</th><th>分派组</th><th>状态</th></tr></thead>
+  <tbody id="tickets"></tbody>
+</table>
+
+<script>
+const logEl = document.getElementById('log');
+const btn = document.getElementById('btn');
+
+function addLine(text, cls) {
+  const d = document.createElement('div');
+  d.className = cls || '';
+  d.textContent = text;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+async function submitTicket() {
+  const title = document.getElementById('title').value.trim();
+  const description = document.getElementById('desc').value.trim();
+  if (!title || !description) { alert('请填写标题和描述'); return; }
+
+  btn.disabled = true;
+  logEl.innerHTML = '';
+  try {
+    const resp = await fetch('/api/tickets/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, description }),
+    });
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buf = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const blocks = buf.split('\n\n');
+      buf = blocks.pop();
+      for (const block of blocks) {
+        let event = 'message', data = '';
+        for (const line of block.split('\n')) {
+          if (line.startsWith('event: ')) event = line.slice(7);
+          if (line.startsWith('data: ')) data += line.slice(6);
+        }
+        if (!data) continue;
+        const payload = JSON.parse(data);
+        if (event === 'step') addLine('· ' + payload.step, 'step');
+        if (event === 'answer') {
+          addLine('结论：' + payload.answer, 'answer');
+          addLine(`分类 ${payload.category} · 优先级 P${payload.priority} · ${payload.group}` +
+                  (payload.escalate ? ' · ⚠️ 转人工' : ''), 'step');
+        }
+      }
+    }
+    loadTickets();
+  } catch (e) {
+    addLine('请求失败：' + e.message, 'answer');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadTickets() {
+  const rows = await (await fetch('/api/tickets?limit=20')).json();
+  document.getElementById('tickets').innerHTML = rows.map(t => `
+    <tr>
+      <td>${t.id}</td>
+      <td>${t.title}</td>
+      <td>${t.category || '-'}</td>
+      <td>${t.priority || '-'}</td>
+      <td>${t.group_name || '-'}</td>
+      <td>${t.status === 'escalated'
+          ? '<span class="tag warn">转人工</span>'
+          : '<span class="tag">' + t.status + '</span>'}</td>
+    </tr>`).join('');
+}
+loadTickets();
+</script>
+</body>
+</html>

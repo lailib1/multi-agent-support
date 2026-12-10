@@ -1,0 +1,69 @@
+# 多智能体客服平台 · 离线评测集
+# 运行：npx promptfoo eval -c evals/promptfooconfig.yaml -o evals/report.json
+description: 工单分类与知识库引用准确性评测
+
+prompts:
+  - '{"title": "{{title}}", "description": "{{description}}"}'
+
+providers:
+  - id: exec:.venv/Scripts/python.exe evals/provider.py
+    label: ticket-agent-api
+
+tests:
+  - description: 退款时效
+    vars:
+      title: 退款申请提交一周了还没到账
+      description: 上周申请的退款，客服说已通过，但银行卡一直没收到钱。
+    assert:
+      - type: contains
+        value: KB1002
+      - type: latency
+        threshold: 60000
+
+  - description: 快递签收未收到
+    vars:
+      title: 快递显示签收但没收到
+      description: 物流显示已签收，但我没有收到包裹，麻烦帮我查一下。
+    assert:
+      - type: contains
+        value: KB1005
+
+  - description: 发票重新开具
+    vars:
+      title: 发票抬头填错了
+      description: 订单发票抬头填错了，能重新开一张吗？
+    assert:
+      - type: contains
+        value: KB1006
+
+  - description: 扣款但订单未支付
+    vars:
+      title: 银行卡已扣款但订单显示未支付
+      description: 扣款成功，订单页面一直显示待支付，请尽快核实。
+    assert:
+      - type: contains
+        value: KB1009
+
+  - description: 优惠券叠加规则
+    vars:
+      title: 两张优惠券能一起用吗
+      description: 我想把两张优惠券叠加使用，可以吗？
+    assert:
+      - type: contains
+        value: KB1010
+
+  - description: 登录验证码收不到
+    vars:
+      title: 账号登录收不到验证码
+      description: 登录时一直收不到短信验证码，试了好几次都不行。
+    assert:
+      - type: contains
+        value: KB1008
+
+  - description: 知识库未覆盖的问题应转人工
+    vars:
+      title: 火星移民计划咨询
+      description: 想了解前往火星的审批手续。
+    assert:
+      - type: contains
+        value: 转人工
